@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shine Antrian - Sistem Antrian & Kasir Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #9C27B0;
+      --primary-dark: #370B38;
+      --accent: #FF4081;
+      --bg: #F9EEF7;
+      --card-bg: #FFFFFF;
+      --text: #2D142C;
+      --text-sub: #7A6279;
+      --border: #E8D0E5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 30px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hub-container {
+      width: 100%;
+      max-width: 640px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(156, 39, 176, 0.1);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-top: 6px;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media(min-width: 500px) {
+      .grid-cards { grid-template-columns: 1fr 1fr; }
+    }
+
+    .hub-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(74, 21, 75, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 14px;
+    }
+    .icon-operator {
+      background: #EDE7F6;
+      color: #512DA8;
+    }
+    .icon-customer {
+      background: #FCE4EC;
+      color: #C2185B;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.2s;
+    }
+    .btn-operator {
+      background: #370B38;
+      color: #FFFFFF;
+    }
+    .btn-customer {
+      background: #E91E63;
+      color: #FFFFFF;
+    }
+
+    /* STANDING BANNER QR CODE BOX */
+    .banner-preview {
+      background: #FFFFFF;
+      border: 2px dashed #D5B1D2;
+      border-radius: 24px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.04);
+    }
+    .qr-box {
+      width: 180px;
+      height: 180px;
+      margin: 16px auto;
+      background: #FFFFFF;
+      border: 3px solid #370B38;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .print-btn {
+      background: #F3E5F5;
+      color: var(--primary-dark);
+      border: 1px solid #CE93D8;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* PANDUAN ANDROID */
+    .guide-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .guide-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .guide-step {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hub-container">
+    
+    <div class="header">
+      <div style="display: flex; justify-content: center; margin-bottom: 14px;">
+        <div style="background: #FFFFFF; padding: 10px 24px; border-radius: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border: 1px solid var(--border);">
+          <img src="shine_logo.png" alt="Shine Logo" style="height: 48px; object-fit: contain;">
+        </div>
+      </div>
+      <div class="badge">SISTEM ANTRIAN & KASIR</div>
+      <h1 class="title">SHINE ANTRIAN</h1>
+      <p class="subtitle">Aplikasi Operator Kasir, Halaman Konsumen, dan Google Sheet Terintegrasi</p>
+    </div>
+
+    <!-- 2 TOMBOL APLIKASI UTAMA -->
+    <div class="grid-cards">
+      
+      <!-- KARTU OPERATOR -->
+      <div class="hub-card">
+        <div>
+          <div class="card-icon icon-operator">📱</div>
+          <div class="card-title">Aplikasi Operator (POS)</div>
+          <p class="card-desc">
+            Digunakan oleh kasir di HP Android untuk panggil antrian, catat paket sesi (20k/25k), tambahan cetak strip (@5k), dan kirim WA otomatis.
+          </p>
+        </div>
+        <a href="operator.html" class="btn-link btn-operator">Buka Aplikasi Operator ➔</a>
+      </div>
+
+      <!-- KARTU KONSUMEN -->
+      <div class="hub-card">
+        <div>
+          <div class="card-icon icon-customer">🎟️</div>
+          <div class="card-title">Halaman Konsumen</div>
+          <p class="card-desc">
+            Halaman estetik untuk konsumen: scan QR ➔ isi nama & WA ➔ dapat tiket photostrip digital ➔ live antrian & ide pose foto.
+          </p>
+        </div>
+        <a href="customer.html" target="_blank" class="btn-link btn-customer">Coba Tampilan Konsumen ➔</a>
+      </div>
+
+    </div>
+
+    <!-- STANDING BANNER QR CODE SIAP CETAK -->
+    <div class="banner-preview">
+      <div style="font-size: 12px; font-weight: 800; color: var(--primary); letter-spacing: 1px;">QR CODE PENDAFTARAN BOOTH</div>
+      <h3 style="font-size: 20px; font-weight: 800; margin-top: 4px;">Scan untuk Ambil Antrian Foto</h3>
+      
+      <div class="qr-box">
+        <img id="qrImage" src="" alt="QR Code Pendaftaran">
+      </div>
+
+      <p style="font-size: 12px; color: var(--text-sub); max-width: 380px; margin: 0 auto;">
+        Cetak atau pajang QR Code ini di meja / standing acrylic depan bilik foto Anda agar konsumen bisa langsung scan.
+      </p>
+
+      <button class="print-btn" onclick="window.print()">🖨️ Cetak QR Code Ini</button>
+    </div>
+
+    <!-- CARA INSTALL DI HP ANDROID -->
+    <div class="guide-box">
+      <div class="guide-title">
+        <span>📲</span> Cara Install Aplikasi Operator di HP Android:
+      </div>
+      <div class="guide-step">
+        1. Buka <strong>operator.html</strong> menggunakan browser <strong>Google Chrome</strong> di HP Android Anda.
+      </div>
+      <div class="guide-step">
+        2. Ketuk banner biru <strong>"INSTALL"</strong> yang muncul di layar, atau klik <strong>titik 3 di pojok kanan atas Chrome</strong> lalu pilih <strong>"Instal aplikasi" (atau "Tambahkan ke Layar Utama")</strong>.
+      </div>
+      <div class="guide-step">
+        3. Aplikasi akan langsung terpasang di HP Anda dengan ikon khusus dan berjalan seperti aplikasi Android native tanpa bilah browser!
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Generate QR Code URL yang mengarah ke customer.html
+    window.addEventListener('DOMContentLoaded', () => {
+      // Dapatkan URL saat ini untuk customer.html
+      const currentUrl = window.location.href;
+      const customerUrl = currentUrl.replace('index.html', 'customer.html').replace(/\/$/, '') + '/customer.html';
+      
+      const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(customerUrl)}`;
+      document.getElementById('qrImage').src = qrApi;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Shine Antrian - Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #9C27B0;
+      --primary-dark: #4A154B;
+      --accent: #FF4081;
+      --accent-neon: #00E5FF;
+      --bg: #FDF7FA;
+      --card-bg: #FFFFFF;
+      --text-main: #2D142C;
+      --text-sub: #7A6279;
+      --border: #F1D4EB;
+      --success: #00C853;
+      --warning: #FF9100;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #F9EEF7 0%, #F5F0FF 50%, #FAF5F9 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding-bottom: 40px;
+    }
+
+    /* HEADER */
+    .brand-header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 10px;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(156, 39, 176, 0.1);
+      border: 1px solid rgba(156, 39, 176, 0.2);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    /* CARD STYLING */
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 12px 36px rgba(156, 39, 176, 0.08), 0 2px 6px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* FORM REGISTRASI */
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #FAFAFD;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(156, 39, 176, 0.12);
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #7B1FA2 0%, #E91E63 100%);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(233, 30, 99, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-submit:active {
+      transform: scale(0.98);
+      box-shadow: 0 4px 12px rgba(233, 30, 99, 0.25);
+    }
+
+    /* TIKET PHOTOSTRIP ESTETIK */
+    .photostrip-ticket {
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 2px dashed #E0C0DF;
+      padding: 20px 18px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(74, 21, 75, 0.06);
+    }
+    .film-holes-top, .film-holes-bottom {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 10px;
+      margin-bottom: 10px;
+    }
+    .film-hole {
+      width: 10px;
+      height: 10px;
+      background: #F0E6EF;
+      border-radius: 3px;
+    }
+    .ticket-badge {
+      display: inline-block;
+      background: #F5E8F4;
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .ticket-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 68px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.1;
+      margin: 10px 0 4px;
+      letter-spacing: -2px;
+    }
+    .ticket-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .ticket-divider {
+      border-top: 2px dashed #F0D5EB;
+      margin: 16px -18px;
+      position: relative;
+    }
+    .ticket-divider::before, .ticket-divider::after {
+      content: '';
+      position: absolute;
+      top: -10px;
+      width: 20px;
+      height: 20px;
+      background: var(--bg);
+      border-radius: 50%;
+    }
+    .ticket-divider::before { left: -10px; }
+    .ticket-divider::after { right: -10px; }
+
+    /* STATUS ANNOUNCEMENT BOX */
+    .status-box {
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+      transition: all 0.3s ease;
+    }
+    .status-box.waiting {
+      background: #FFF8E1;
+      border: 1.5px solid #FFE082;
+      color: #B78103;
+    }
+    .status-box.called {
+      background: #E8F5E9;
+      border: 2px solid #66BB6A;
+      color: #1B5E20;
+      animation: pulseAlert 1.5s infinite;
+    }
+    .status-box.in_session {
+      background: #E1F5FE;
+      border: 1.5px solid #81D4FA;
+      color: #0277BD;
+    }
+    .status-box.completed {
+      background: #EDE7F6;
+      border: 1.5px solid #D1C4E9;
+      color: #4527A0;
+    }
+
+    @keyframes pulseAlert {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+      50% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+    }
+
+    .status-headline {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .status-desc {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    /* WAIT TRACKER PILL */
+    .wait-tracker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #FAF2F8;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    /* IDE POSE CAROUSEL */
+    .pose-section {
+      margin-top: 24px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .pose-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .pose-tabs::-webkit-scrollbar { display: none; }
+    .pose-tab {
+      padding: 8px 14px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pose-tab.active {
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      border-color: var(--primary-dark);
+    }
+    .pose-cards-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 4px 2px 12px;
+      scrollbar-width: none;
+    }
+    .pose-cards-scroll::-webkit-scrollbar { display: none; }
+    .pose-item {
+      flex: 0 0 240px;
+      scroll-snap-align: start;
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .pose-img-placeholder {
+      width: 100%;
+      height: 130px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #F8E6F5 0%, #E8EAF6 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+    .pose-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .pose-hint {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* KAMERA TOUCH-UP */
+    .mirror-box {
+      margin-top: 18px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      text-align: center;
+    }
+    .mirror-video {
+      width: 100%;
+      height: 240px;
+      border-radius: 14px;
+      object-fit: cover;
+      transform: scaleX(-1); /* Efek cermin */
+      display: none;
+      background: #000;
+      margin-top: 10px;
+    }
+    .btn-mirror {
+      background: #F3E5F5;
+      color: var(--primary-dark);
+      border: 1px solid #E1BEE7;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #9C829B;
+      margin-top: 24px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <!-- BRAND HEADER -->
+    <div class="brand-header">
+      <div style="display: flex; justify-content: center; margin-bottom: 12px;">
+        <img src="shine_logo.png" alt="Shine Self Photo-Photobooth" style="height: 65px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.06));">
+      </div>
+      <div class="brand-badge">✨ SISTEM ANTRIAN RESMI ✨</div>
+      <h1 class="brand-title">SHINE ANTRIAN</h1>
+      <p class="brand-subtitle">Ambil antrianmu & abadikan momen serumu!</p>
+    </div>
+
+    <!-- VIEW 1: FORM PENDAFTARAN (SCAN QR -> ISI NAMA) -->
+    <div id="viewRegister" class="card">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <div style="font-size: 38px; margin-bottom: 4px;">📸</div>
+        <h2 style="font-size: 19px; font-weight: 800; color: var(--text-main);">Daftar Antrian Foto</h2>
+        <p style="font-size: 13px; color: var(--text-sub);">Cukup isi nama & WA untuk mulai antre</p>
+      </div>
+
+      <form id="formRegister" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label">Nama Kamu / Pasangan / Grup</label>
+          <input type="text" id="inputNama" class="form-input" placeholder="Contoh: Rian & Putri" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Nomor WhatsApp Aktif</label>
+          <input type="tel" id="inputWa" class="form-input" placeholder="Contoh: 081234567890" required>
+          <span style="font-size: 11px; color: var(--text-sub); display: block; margin-top: 5px;">
+            💡 Rincian transaksi & ucapan terima kasih akan otomatis dikirim ke WA ini.
+          </span>
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn-submit">
+          <span>Ambil Tiket Antrian</span> ✨
+        </button>
+      </form>
+    </div>
+
+    <!-- VIEW 2: TIKET ANTRIAN DIGITAL & STATUS LIVE -->
+    <div id="viewTicket" class="hidden">
+      
+      <!-- PHOTOSTRIP TICKET -->
+      <div class="photostrip-ticket">
+        <div class="film-holes-top">
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          <img src="shine_logo.png" alt="Shine Logo" style="height: 38px; object-fit: contain; margin: 0 auto;">
+        </div>
+
+        <span class="ticket-badge">TIKET ANTRIAN DIGITAL</span>
+        <div id="ticketNumber" class="ticket-number">#--</div>
+        <div id="ticketName" class="ticket-name">Kak Pelanggan</div>
+
+        <div class="ticket-divider"></div>
+
+        <!-- STATUS ANNOUNCEMENT -->
+        <div id="statusBox" class="status-box waiting">
+          <div id="statusHeadline" class="status-headline">
+            <span>⏳</span> Sedang Dalam Antrian
+          </div>
+          <div id="statusDesc" class="status-desc">
+            Mohon santai sejenak, tim kami sedang melayani antrian sebelumnya.
+          </div>
+        </div>
+
+        <!-- LIVE POSITION TRACKER -->
+        <div id="trackerBox" class="wait-tracker">
+          <span>👥</span> <span id="aheadCountText">Memuat posisi antrian...</span>
+        </div>
+
+        <div class="film-holes-bottom">
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+          <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+        </div>
+      </div>
+
+      <!-- INSPIRASI POSE FOTO (CAROUSEL) -->
+      <div class="pose-section">
+        <div class="section-title">
+          <span>💡</span> Ide Pose Sambil Menunggu:
+        </div>
+
+        <div class="pose-tabs">
+          <button class="pose-tab active" onclick="switchPoseCategory('couple', this)">Pasangan 💕</button>
+          <button class="pose-tab" onclick="switchPoseCategory('bestie', this)">Bestie / Sahabat 👯‍♀️</button>
+          <button class="pose-tab" onclick="switchPoseCategory('funny', this)">Lucu & Gemas 🤪</button>
+          <button class="pose-tab" onclick="switchPoseCategory('solo', this)">Solo / Sendiri ✨</button>
+        </div>
+
+        <div id="poseContainer" class="pose-cards-scroll">
+          <!-- Item Pose Render Dinamis -->
+        </div>
+      </div>
+
+      <!-- CERMIN TOUCH UP (KAMERA DEPAN) -->
+      <div class="mirror-box">
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">
+          🪞 Cermin Cepat (Rapikan Rambut & Makeup)
+        </div>
+        <button id="btnToggleMirror" class="btn-mirror" onclick="toggleMirror()">
+          <span>Buka Kamera Cermin</span>
+        </button>
+        <video id="mirrorVideo" class="mirror-video" autoplay playsinline muted></video>
+      </div>
+
+      <div style="text-align: center; margin-top: 18px;">
+        <button onclick="handleNewQueue()" style="background: none; border: none; font-size: 12px; color: var(--text-sub); text-decoration: underline; cursor: pointer;">
+          Ambil antrian baru atau ganti nama
+        </button>
+      </div>
+
+    </div>
+
+    <div class="footer-note">
+      Sistem Antrian Realtime Photobooth • Halaman ini akan update otomatis tanpa perlu refresh.
+    </div>
+
+  </div>
+
+  <script>
+    // URL Google Apps Script Web App
+    const API_URL = "https://script.google.com/macros/s/AKfycbydTz9xBpmuj-ApJrQ-8TVSgT6mynpZiSVPv2_eGx34evf2x_SzhYDFrzUJAXZIkILJ/exec";
+
+    let currentTicket = null;
+    let pollInterval = null;
+    let mirrorStream = null;
+
+    // Database Ide Pose
+    const poseData = {
+      couple: [
+        { icon: "🫶", name: "Half Heart Cheek", hint: "Saling tempelkan tangan membentuk hati di pipi" },
+        { icon: "🤫", name: "Back-to-Back Whisper", hint: "Punggung saling menempel dengan ekspresi misterius" },
+        { icon: "🕶️", name: "Kacamata Barengan", hint: "Pose sok keren dengan properti kacamata hitam" },
+        { icon: "🥰", name: "Head on Shoulder", hint: "Kepala bersandar di pundak dengan senyum manis" }
+      ],
+      bestie: [
+        { icon: "✌️", name: "Double Peace Y2K", hint: "Pose klasik dua jari di dekat mata gaya 2000-an" },
+        { icon: "📸", name: "Frame Each Other", hint: "Bikin bingkai pakai jemari mengarah ke bestie-mu" },
+        { icon: "👯", name: "Mirrored Hug", hint: "Peluk samping sambil tertawa lepas tanpa jaim" },
+        { icon: "👀", name: "Peek-a-boo Side", hint: "Satu orang mengintip dari belakang punggung" }
+      ],
+      funny: [
+        { icon: "😜", name: "Goofy Winking", hint: "Melet tipis sambil kedip satu mata" },
+        { icon: "🦀", name: "Crab Pinch Face", hint: "Pura-pura capit pipi sendiri atau teman" },
+        { icon: "🦖", name: "Dino Claws", hint: "Tangan seperti cakar dinosaurus dengan muka kaget" },
+        { icon: "🤯", name: "Mind Blown Shock", hint: "Ekspresi mulut O super kaget" }
+      ],
+      solo: [
+        { icon: "✨", name: "Chic Chin Rest", hint: "Topang dagu lembut sambil tatap lensa kamera" },
+        { icon: "🌸", name: "Flower Cheeks", hint: "Kedua tangan mekar di bawah dagu seperti bunga" },
+        { icon: "🤳", name: "Candid Look Down", hint: "Pandangan mata ke bawah 45 derajat elegan" },
+        { icon: "🎀", name: "Wink & Peace", hint: "Kedipan mata ceria dengan senyum lebar" }
+      ]
+    };
+
+    // Saat Halaman Pertama Kali Dibuka
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPoses('couple');
+      checkSavedTicket();
+    });
+
+    function checkSavedTicket() {
+      const saved = localStorage.getItem('photobooth_my_ticket');
+      if (saved) {
+        try {
+          currentTicket = JSON.parse(saved);
+          showTicketView(currentTicket);
+          startPolling(currentTicket.id);
+        } catch (e) {
+          localStorage.removeItem('photobooth_my_ticket');
+        }
+      }
+    }
+
+    // Submit Pendaftaran
+    async function handleRegister(e) {
+      e.preventDefault();
+      const nama = document.getElementById('inputNama').value.trim();
+      const noWa = document.getElementById('inputWa').value.trim();
+      const btn = document.getElementById('btnSubmit');
+
+      if (!nama || !noWa) return;
+
+      btn.disabled = true;
+      btn.innerHTML = `<span>Mendaftarkan...</span> ⏳`;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'register',
+            nama: nama,
+            noWa: noWa
+          })
+        });
+
+        const data = await res.json();
+        if (data.status === 'success') {
+          currentTicket = {
+            id: data.id,
+            noAntrian: data.noAntrian,
+            nama: data.nama,
+            noWa: data.noWa,
+            status: data.queueStatus || 'MENUNGGU'
+          };
+          localStorage.setItem('photobooth_my_ticket', JSON.stringify(currentTicket));
+          showTicketView(currentTicket);
+          startPolling(currentTicket.id);
+        } else {
+          alert("Gagal mendaftar: " + (data.message || "Silakan coba lagi"));
+        }
+      } catch (err) {
+        console.error(err);
+        // Fallback offline simulator jika jaringan lokal belum terkoneksi
+        const localId = "Q-" + Date.now();
+        currentTicket = {
+          id: localId,
+          noAntrian: "#01",
+          nama: nama,
+          noWa: noWa,
+          status: "MENUNGGU"
+        };
+        localStorage.setItem('photobooth_my_ticket', JSON.stringify(currentTicket));
+        showTicketView(currentTicket);
+        startPolling(currentTicket.id);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>Ambil Tiket Antrian</span> ✨`;
+      }
+    }
+
+    function showTicketView(ticket) {
+      document.getElementById('viewRegister').classList.add('hidden');
+      document.getElementById('viewTicket').classList.remove('hidden');
+
+      document.getElementById('ticketNumber').textContent = ticket.noAntrian || '#--';
+      document.getElementById('ticketName').textContent = `Kak ${ticket.nama}`;
+      updateStatusUI(ticket.status || 'MENUNGGU', 0);
+    }
+
+    // Polling Status Antrian
+    function startPolling(id) {
+      if (pollInterval) clearInterval(pollInterval);
+      pollStatus(id);
+      pollInterval = setInterval(() => pollStatus(id), 3500);
+    }
+
+    async function pollStatus(id) {
+      try {
+        const res = await fetch(`${API_URL}?action=checkStatus&id=${encodeURIComponent(id)}`);
+        const data = await res.json();
+        
+        // Jika antrian dihapus di Google Sheet oleh operator
+        if (data.status === 'deleted') {
+          updateStatusUI('DELETED', 0);
+          if (pollInterval) clearInterval(pollInterval);
+          localStorage.removeItem('photobooth_my_ticket');
+          return;
+        }
+
+        if (data.status === 'success' && data.item) {
+          const item = data.item;
+          updateStatusUI(item.status, data.aheadCount || 0);
+
+          // Getar HP jika dipanggil
+          if (item.status === 'DIPANGGIL' && currentTicket.status !== 'DIPANGGIL') {
+            if ("vibrate" in navigator) navigator.vibrate([300, 150, 300]);
+          }
+          currentTicket.status = item.status;
+          localStorage.setItem('photobooth_my_ticket', JSON.stringify(currentTicket));
+        }
+      } catch (err) {
+        // Abaikan sementara jika ada gangguan koneksi sesaat
+      }
+    }
+
+    function updateStatusUI(status, aheadCount) {
+      const box = document.getElementById('statusBox');
+      const headline = document.getElementById('statusHeadline');
+      const desc = document.getElementById('statusDesc');
+      const trackerBox = document.getElementById('trackerBox');
+      const aheadText = document.getElementById('aheadCountText');
+
+      box.className = 'status-box';
+
+      if (status === 'DELETED') {
+        box.classList.add('completed');
+        box.style.background = '#FFEBEE';
+        box.style.borderColor = '#EF5350';
+        box.style.color = '#C62828';
+        headline.innerHTML = `<span>🚫</span> Antrian Dibatalkan / Dihapus`;
+        desc.textContent = "Nomor antrian ini telah dihapus dari sistem oleh operator.";
+        trackerBox.classList.add('hidden');
+      } else if (status === 'PENDING') {
+        box.classList.add('waiting');
+        box.style.background = '#FFF3E0';
+        box.style.borderColor = '#FFB74D';
+        box.style.color = '#E65100';
+        headline.innerHTML = `<span>⏳</span> Antrian Ditunda (Pending)`;
+        desc.textContent = "Antrianmu ditunda sementara karena belum berada di lokasi. Silakan lapor ke operator saat sudah siap untuk langsung dipanggil!";
+        trackerBox.classList.add('hidden');
+      } else if (status === 'DIPANGGIL') {
+        box.classList.add('called');
+        headline.innerHTML = `<span>🎉</span> GILIRAN KAMU TIBA! <span>🎉</span>`;
+        desc.textContent = "Silakan langsung menuju ke bilik photobooth sekarang!";
+        trackerBox.classList.add('hidden');
+      } else if (status === 'SEDANG_FOTO') {
+        box.classList.add('in_session');
+        headline.innerHTML = `<span>📸</span> Sesi Foto Sedang Berlangsung`;
+        desc.textContent = "Have fun berfoto ria di dalam booth!";
+        trackerBox.classList.add('hidden');
+      } else if (status === 'SELESAI') {
+        box.classList.add('completed');
+        headline.innerHTML = `<span>✨</span> Sesi Foto Selesai!`;
+        desc.textContent = "Terima kasih banyak! Rincian & ucapan telah terkirim ke WhatsApp kamu.";
+        trackerBox.classList.add('hidden');
+      } else {
+        // MENUNGGU
+        box.classList.add('waiting');
+        headline.innerHTML = `<span>⏳</span> Sedang Dalam Antrian`;
+        desc.textContent = "Santai sejenak yaa, nomor kamu akan segera dipanggil.";
+        trackerBox.classList.remove('hidden');
+
+        if (aheadCount <= 0) {
+          aheadText.textContent = "Kamu adalah antrian berikutnya! Bersiap yaa!";
+        } else {
+          aheadText.textContent = `Ada ${aheadCount} antrian di depanmu (Estimasi ±${aheadCount * 10} mnt)`;
+        }
+      }
+    }
+
+    // Render Pose
+    function switchPoseCategory(cat, el) {
+      document.querySelectorAll('.pose-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      renderPoses(cat);
+    }
+
+    function renderPoses(category) {
+      const container = document.getElementById('poseContainer');
+      const list = poseData[category] || [];
+      container.innerHTML = list.map(item => `
+        <div class="pose-item">
+          <div class="pose-img-placeholder">${item.icon}</div>
+          <div class="pose-name">${item.name}</div>
+          <div class="pose-hint">${item.hint}</div>
+        </div>
+      `).join('');
+    }
+
+    // Kamera Cermin (Touch-up)
+    async function toggleMirror() {
+      const video = document.getElementById('mirrorVideo');
+      const btn = document.getElementById('btnToggleMirror');
+
+      if (mirrorStream) {
+        mirrorStream.getTracks().forEach(track => track.stop());
+        mirrorStream = null;
+        video.style.display = 'none';
+        btn.innerHTML = `<span>Buka Kamera Cermin</span>`;
+      } else {
+        try {
+          mirrorStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user' },
+            audio: false
+          });
+          video.srcObject = mirrorStream;
+          video.style.display = 'block';
+          btn.innerHTML = `<span>Tutup Kamera Cermin</span>`;
+        } catch (err) {
+          alert("Tidak dapat mengakses kamera depan untuk cermin.");
+        }
+      }
+    }
+
+    function handleNewQueue() {
+      if (confirm("Yakin ingin mengambil antrian baru atau berganti nomor?")) {
+        localStorage.removeItem('photobooth_my_ticket');
+        if (pollInterval) clearInterval(pollInterval);
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>

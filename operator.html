@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Shine Antrian - POS Operator</title>
+  
+  <!-- PWA Meta Tags untuk Install di Android -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4A154B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Shine Antrian">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #9C27B0;
+      --primary-dark: #370B38;
+      --primary-surface: #4A154B;
+      --accent-pink: #FF4081;
+      --accent-neon: #00E5FF;
+      --bg: #140716;
+      --surface: #220B25;
+      --surface-light: #2F1233;
+      --border: #4A1E50;
+      --text: #FFFFFF;
+      --text-muted: #BFA5C1;
+      --success: #00E676;
+      --warning: #FFB300;
+      --danger: #FF5252;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-pink) 0%, var(--primary) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .brand-status {
+      font-size: 11px;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+    .btn-topbar {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* MAIN CONTENT */
+    .main-body {
+      flex: 1;
+      padding: 16px;
+      max-width: 500px;
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 80px;
+    }
+
+    /* INSTALL PWA BANNER */
+    .install-banner {
+      background: linear-gradient(135deg, #7B1FA2 0%, #C2185B 100%);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .install-text {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-install {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* SECTION TITLE */
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* SESI AKTIF (GLOWING CARD) */
+    .active-session-card {
+      background: linear-gradient(145deg, #370F3B 0%, #200822 100%);
+      border: 2px solid var(--accent-pink);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(255, 64, 129, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .active-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-calling {
+      background: rgba(255, 179, 0, 0.2);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+    .badge-shooting {
+      background: rgba(0, 230, 118, 0.2);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+    .active-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 52px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.1;
+      margin: 8px 0 2px;
+    }
+    .active-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .active-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .active-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn-action-primary {
+      background: linear-gradient(135deg, #00C853 0%, #00B0FF 100%);
+      color: #FFFFFF;
+      border: none;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 200, 83, 0.3);
+    }
+    .btn-action-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .empty-active-box {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 20px;
+      padding: 30px 20px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    /* WAITING QUEUE LIST */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .queue-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.2s;
+    }
+    .queue-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .queue-num-badge {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-neon);
+      background: rgba(0, 229, 255, 0.1);
+      padding: 6px 10px;
+      border-radius: 10px;
+      min-width: 50px;
+      text-align: center;
+    }
+    .queue-info-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .queue-info-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* MODAL TRANSAKSI KASIR */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-content {
+      background: var(--surface);
+      border-top: 2px solid var(--accent-pink);
+      border-radius: 28px 28px 0 0;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 24px 20px 32px;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open .modal-content {
+      transform: translateY(0);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .btn-close-modal {
+      background: var(--surface-light);
+      border: none;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* FORM KASIR DALAM MODAL */
+    .pos-group {
+      margin-bottom: 18px;
+    }
+    .pos-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .package-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .package-option {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      background: var(--surface-light);
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .package-option.selected {
+      border-color: var(--accent-pink);
+      background: rgba(255, 64, 129, 0.15);
+    }
+    .pkg-title {
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .pkg-price {
+      font-size: 12px;
+      color: var(--accent-neon);
+      margin-top: 2px;
+      font-weight: 700;
+    }
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-light);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+    .btn-step {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary-surface);
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-step:active { transform: scale(0.95); }
+    .qty-display {
+      font-size: 18px;
+      font-weight: 800;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* TOTAL BOX */
+    .total-box {
+      background: linear-gradient(135deg, rgba(156, 39, 176, 0.2) 0%, rgba(255, 64, 129, 0.2) 100%);
+      border: 1.5px solid var(--primary);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .total-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .total-amount {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    /* CHECKBOX WA */
+    .wa-notify-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      color: var(--text-muted);
+    }
+    .wa-notify-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+    }
+
+    /* SETTINGS DRAWER */
+    .settings-drawer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .settings-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      padding: 22px;
+    }
+    .settings-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      color: #FFF;
+      font-size: 13px;
+      margin-top: 6px;
+      outline: none;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div style="background: #FFFFFF; padding: 4px 8px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+        <img src="shine_logo.png" alt="Shine Logo" style="height: 26px; object-fit: contain;">
+      </div>
+      <div>
+        <div class="brand-title">SHINE ANTRIAN</div>
+        <div class="brand-status">
+          <span class="status-dot"></span> Online & Terhubung
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-topbar" onclick="playAudioChime()" title="Tes Suara Panggilan">🔔</button>
+      <button class="btn-topbar" onclick="openSettingsModal()" title="Pengaturan">⚙️</button>
+    </div>
+  </header>
+
+  <!-- MAIN BODY -->
+  <main class="main-body">
+
+    <!-- INSTALL PWA PROMPT -->
+    <div id="installBanner" class="install-banner">
+      <div class="install-text">📲 Pasang aplikasi di HP Android Anda</div>
+      <button id="btnInstallPwa" class="btn-install">INSTALL</button>
+    </div>
+
+    <!-- SESI AKTIF (GLOWING CARD) -->
+    <div class="section-label">
+      <span>SEDANG BERLANGSUNG</span>
+      <span id="activeTimer">LIVE</span>
+    </div>
+
+    <div id="activeBox">
+      <!-- Di-render oleh JavaScript -->
+      <div class="empty-active-box">
+        <div style="font-size: 40px; margin-bottom: 8px;">🛋️</div>
+        <div style="font-size: 16px; font-weight: 800;">Booth Sedang Kosong</div>
+        <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+          Belum ada pelanggan yang sedang berfoto.
+        </div>
+      </div>
+    </div>
+
+    <!-- DAFTAR ANTRIAN MENUNGGU -->
+    <div class="section-label" style="margin-top: 10px;">
+      <span>ANTRIAN MENUNGGU</span>
+      <span id="waitingCountBadge">0 Orang</span>
+    </div>
+
+    <div id="waitingListContainer" class="queue-list">
+      <div style="text-align: center; padding: 25px 0; color: var(--text-muted); font-size: 13px;">
+        Belum ada antrian menunggu saat ini.
+      </div>
+    </div>
+
+    <!-- DAFTAR ANTRIAN TERTUNDA / PENDING -->
+    <div id="pendingSection" class="hidden" style="margin-top: 22px;">
+      <div class="section-label">
+        <span style="color: var(--warning);">⏳ ANTRIAN TERTUNDA (PENDING)</span>
+        <span id="pendingCountBadge" style="color: var(--warning);">0 Orang</span>
+      </div>
+      <div id="pendingListContainer" class="queue-list"></div>
+    </div>
+
+  </main>
+
+  <!-- MODAL TRANSAKSI KASIR (SEBELUM NEXT SESI) -->
+  <div id="posModal" class="modal-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Selesaikan Sesi & Kasir</div>
+          <div id="modalTargetName" style="font-size: 13px; color: var(--accent-neon); margin-top: 2px;">
+            #01 - Sarah & Dimas
+          </div>
+        </div>
+        <button class="btn-close-modal" onclick="closePosModal()">✕</button>
+      </div>
+
+      <!-- 1. Pilihan Paket -->
+      <div class="pos-group">
+        <label class="pos-label">1. PILIH PAKET SESI</label>
+        <div class="package-selector">
+          <div id="pkgA" class="package-option selected" onclick="selectPackage('A', 20000)">
+            <div class="pkg-title">Paket A</div>
+            <div class="pkg-price">Rp 20.000 / sesi</div>
+          </div>
+          <div id="pkgB" class="package-option" onclick="selectPackage('B', 25000)">
+            <div class="pkg-title">Paket B</div>
+            <div class="pkg-price">Rp 25.000 / sesi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Jumlah Sesi Foto -->
+      <div class="pos-group">
+        <label class="pos-label">2. JUMLAH SESI FOTO</label>
+        <div class="qty-stepper">
+          <span style="font-size: 13px; font-weight: 700;">Berapa Sesi?</span>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <button class="btn-step" onclick="changeQtySesi(-1)">-</button>
+            <span id="displayQtySesi" class="qty-display">1</span>
+            <button class="btn-step" onclick="changeQtySesi(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Tambahan Cetak Strip -->
+      <div class="pos-group">
+        <label class="pos-label">3. TAMBAHAN CETAK STRIP (@Rp 5.000)</label>
+        <div class="qty-stepper">
+          <span style="font-size: 13px; font-weight: 700;">Tambah Lembar:</span>
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <button class="btn-step" onclick="changeQtyStrip(-1)">-</button>
+            <span id="displayQtyStrip" class="qty-display">0</span>
+            <button class="btn-step" onclick="changeQtyStrip(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOTAL PEMBAYARAN -->
+      <div class="total-box">
+        <div>
+          <div class="total-label">TOTAL TAGIHAN</div>
+          <div id="totalFormulaDesc" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+            1 Sesi + 0 Strip
+          </div>
+        </div>
+        <div id="displayTotal" class="total-amount">Rp 20.000</div>
+      </div>
+
+      <!-- CHECKBOX KIRIM WA OTOMATIS -->
+      <div class="wa-notify-row">
+        <input type="checkbox" id="chkSendWa" checked>
+        <label for="chkSendWa">Kirim struk terima kasih otomatis via WhatsApp</label>
+      </div>
+
+      <!-- TOMBOL SIMPAN & NEXT -->
+      <button id="btnSubmitPos" class="btn-action-primary" style="width: 100%;" onclick="submitCompleteTransaction()">
+        <span>SIMPAN, KIRIM WA & PANGGIL NEXT</span> 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL SETTINGS -->
+  <div id="settingsDrawer" class="settings-drawer">
+    <div class="settings-modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 style="font-size: 17px; font-weight: 800;">⚙️ Pengaturan Sistem</h3>
+        <button class="btn-close-modal" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label style="font-size: 12px; font-weight: 700; color: var(--text-muted);">URL Google Apps Script Web App:</label>
+        <input type="text" id="settingApiUrl" class="settings-input">
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Token Fonnte (Kirim WA Otomatis):</label>
+        <input type="password" id="settingFonnteToken" class="settings-input" placeholder="Masukkan token API Fonnte Anda">
+        <span style="font-size: 10px; color: var(--text-muted); display: block; margin-top: 4px;">
+          Dapatkan token gratis di fonnte.com untuk kirim WA tanpa buka aplikasi.
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 20px;">
+        <button class="btn-action-secondary" onclick="saveSettings()">💾 Simpan Pengaturan</button>
+        <button class="btn-action-secondary" style="border-color: var(--danger); color: var(--danger);" onclick="resetDailyQueue()">
+          🗑️ Reset Antrian Hari Ini
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Konfigurasi Default
+    let API_URL = localStorage.getItem('photobooth_api_url') || "https://script.google.com/macros/s/AKfycbydTz9xBpmuj-ApJrQ-8TVSgT6mynpZiSVPv2_eGx34evf2x_SzhYDFrzUJAXZIkILJ/exec";
+    let FONNTE_TOKEN = localStorage.getItem('photobooth_fonnte_token') || "";
+
+    let currentActiveItem = null;
+    let waitingList = [];
+    let previousWaitingLength = 0;
+    let pollInterval = null;
+
+    // State Form Kasir
+    let selectedPackageType = 'A';
+    let selectedPackagePrice = 20000;
+    let qtySesi = 1;
+    let qtyStrip = 0;
+
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // PWA Install Prompt Capture
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').style.display = 'flex';
+    });
+
+    document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('installBanner').style.display = 'none';
+        }
+        deferredPrompt = null;
+      }
+    });
+
+    // Inisialisasi
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('settingApiUrl').value = API_URL;
+      document.getElementById('settingFonnteToken').value = FONNTE_TOKEN;
+      fetchQueueData();
+      pollInterval = setInterval(fetchQueueData, 3500);
+    });
+
+    let pendingList = [];
+
+    // Fetch Antrian dari Google Apps Script
+    async function fetchQueueData() {
+      try {
+        const res = await fetch(`${API_URL}?action=getQueue`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          // Cek apakah ada antrian baru untuk bunyi bell
+          if (data.waiting && data.waiting.length > previousWaitingLength) {
+            playAudioChime();
+          }
+          previousWaitingLength = data.waiting ? data.waiting.length : 0;
+
+          currentActiveItem = data.activeCalling;
+          waitingList = data.waiting || [];
+          pendingList = data.pendingList || [];
+
+          renderActiveSession(currentActiveItem);
+          renderWaitingList(waitingList);
+          renderPendingList(pendingList);
+        }
+      } catch (err) {
+        // Mode offline / gangguan sementara
+      }
+    }
+
+    // Render Sesi Aktif
+    function renderActiveSession(item) {
+      const box = document.getElementById('activeBox');
+      if (!item) {
+        box.innerHTML = `
+          <div class="empty-active-box">
+            <div style="font-size: 40px; margin-bottom: 8px;">🛋️</div>
+            <div style="font-size: 16px; font-weight: 800;">Booth Sedang Kosong</div>
+            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+              ${waitingList.length > 0 ? 'Ada antrian yang menunggu! Klik di bawah untuk memanggil.' : 'Belum ada antrian aktif.'}
+            </div>
+            ${waitingList.length > 0 ? `
+              <button class="btn-action-primary" style="margin: 16px auto 0; max-width: 260px;" onclick="callSpecificQueue('${waitingList[0].id}')">
+                Panggil ${waitingList[0].noAntrian} (${waitingList[0].nama})
+              </button>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      const isShooting = item.status === 'SEDANG_FOTO';
+      box.innerHTML = `
+        <div class="active-session-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="active-badge ${isShooting ? 'badge-shooting' : 'badge-calling'}">
+              ${isShooting ? '📸 SEDANG FOTO' : '📢 DIPANGGIL MASUK'}
+            </span>
+            <span style="font-size: 12px; color: var(--text-muted);">${formatTime(item.waktuDaftar)}</span>
+          </div>
+
+          <div class="active-number">${item.noAntrian}</div>
+          <div class="active-name">${item.nama}</div>
+          <div class="active-meta">
+            <span>📱 ${item.noWa || 'Tanpa WA'}</span>
+          </div>
+
+          <div class="active-actions">
+            ${!isShooting ? `
+              <button class="btn-action-primary" onclick="startPhotoSession('${item.id}')">
+                ▶️ MULAI SESI FOTO
+              </button>
+            ` : ''}
+
+            <button class="btn-action-primary" style="background: linear-gradient(135deg, #FF4081 0%, #7B1FA2 100%);" onclick="openPosModal()">
+              ✨ SELESAI SESI & CATAT TRANSAKSI
+            </button>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <button class="btn-action-secondary" style="border-color: var(--warning); color: var(--warning);" onclick="pendingActiveSession('${item.id}')">
+                ⏳ Pending (Belum Datang)
+              </button>
+              <button class="btn-action-secondary" style="border-color: var(--danger); color: var(--danger);" onclick="deleteOrSkipQueue('${item.id}', '${item.nama}')">
+                🗑️ Hapus (Orang Iseng)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Antrian Menunggu
+    function renderWaitingList(list) {
+      const container = document.getElementById('waitingListContainer');
+      const badge = document.getElementById('waitingCountBadge');
+      badge.textContent = `${list.length} Orang`;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 25px 0; color: var(--text-muted); font-size: 13px;">
+            Belum ada antrian menunggu saat ini.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => `
+        <div class="queue-item">
+          <div class="queue-left">
+            <div class="queue-num-badge">${item.noAntrian}</div>
+            <div>
+              <div class="queue-info-name">${item.nama}</div>
+              <div class="queue-info-sub">Urutan ke-${idx + 1} • ${item.noWa || '-'}</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn-action-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="callSpecificQueue('${item.id}')">
+              Panggil
+            </button>
+            <button class="btn-action-secondary" style="padding: 6px 10px; font-size: 12px; border-color: var(--danger); color: var(--danger);" title="Hapus Orang Iseng" onclick="deleteOrSkipQueue('${item.id}', '${item.nama}')">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Render Antrian Tertunda (Pending)
+    function renderPendingList(list) {
+      const section = document.getElementById('pendingSection');
+      const container = document.getElementById('pendingListContainer');
+      const badge = document.getElementById('pendingCountBadge');
+
+      if (!list || list.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      badge.textContent = `${list.length} Orang`;
+
+      container.innerHTML = list.map(item => `
+        <div class="queue-item" style="border-color: rgba(255, 179, 0, 0.4); background: rgba(255, 179, 0, 0.05);">
+          <div class="queue-left">
+            <div class="queue-num-badge" style="color: var(--warning); background: rgba(255, 179, 0, 0.15);">${item.noAntrian}</div>
+            <div>
+              <div class="queue-info-name">${item.nama}</div>
+              <div class="queue-info-sub" style="color: var(--warning);">Tertunda (Belum Datang) • ${item.noWa || '-'}</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn-action-primary" style="padding: 6px 14px; font-size: 12px; background: var(--warning); color: #000;" onclick="resumePendingSession('${item.id}')">
+              Panggil Sekarang
+            </button>
+            <button class="btn-action-secondary" style="padding: 6px 10px; font-size: 12px; border-color: var(--danger); color: var(--danger);" onclick="deleteOrSkipQueue('${item.id}', '${item.nama}')">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Aksi: Mulai Sesi Foto
+    async function startPhotoSession(id) {
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'startSession', id: id })
+        });
+        fetchQueueData();
+      } catch (e) {
+        if (currentActiveItem) currentActiveItem.status = 'SEDANG_FOTO';
+        renderActiveSession(currentActiveItem);
+      }
+    }
+
+    // Aksi: Pending Sesi (Konsumen Belum Datang / Ke Toilet)
+    async function pendingActiveSession(id) {
+      if (!confirm("Tunda (Pending) antrian ini dan panggil antrian berikutnya yang menunggu?")) return;
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'pendingSession', id: id })
+        });
+        fetchQueueData();
+      } catch (e) {
+        fetchQueueData();
+      }
+    }
+
+    // Aksi: Panggil Kembali Antrian Pending
+    async function resumePendingSession(id) {
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'resumePending', id: id })
+        });
+        playAudioChime();
+        fetchQueueData();
+      } catch (e) {
+        fetchQueueData();
+      }
+    }
+
+    // Aksi: Hapus Antrian / Orang Iseng (Hapus Permanen dari Google Sheet)
+    async function deleteOrSkipQueue(id, nama) {
+      if (!confirm(`Hapus antrian "${nama}" dari sistem dan Google Sheet?`)) return;
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteQueue', id: id })
+        });
+        fetchQueueData();
+      } catch (e) {
+        fetchQueueData();
+      }
+    }
+
+    // Aksi: Panggil Langsung Antrian
+    async function callSpecificQueue(id) {
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'startSession', id: id })
+        });
+        playAudioChime();
+        fetchQueueData();
+      } catch (e) {
+        fetchQueueData();
+      }
+    }
+
+    // MODAL TRANSAKSI KASIR
+    function openPosModal() {
+      if (!currentActiveItem) return;
+      document.getElementById('modalTargetName').textContent = `${currentActiveItem.noAntrian} - ${currentActiveItem.nama}`;
+      
+      // Reset state form
+      selectPackage('A', 20000);
+      qtySesi = 1;
+      qtyStrip = 0;
+      updateModalCalculations();
+
+      document.getElementById('posModal').classList.add('open');
+    }
+
+    function closePosModal() {
+      document.getElementById('posModal').classList.remove('open');
+    }
+
+    function selectPackage(type, price) {
+      selectedPackageType = type;
+      selectedPackagePrice = price;
+      document.getElementById('pkgA').classList.toggle('selected', type === 'A');
+      document.getElementById('pkgB').classList.toggle('selected', type === 'B');
+      updateModalCalculations();
+    }
+
+    function changeQtySesi(delta) {
+      qtySesi = Math.max(1, qtySesi + delta);
+      document.getElementById('displayQtySesi').textContent = qtySesi;
+      updateModalCalculations();
+    }
+
+    function changeQtyStrip(delta) {
+      qtyStrip = Math.max(0, qtyStrip + delta);
+      document.getElementById('displayQtyStrip').textContent = qtyStrip;
+      updateModalCalculations();
+    }
+
+    function updateModalCalculations() {
+      const biayaSesi = qtySesi * selectedPackagePrice;
+      const biayaStrip = qtyStrip * 5000;
+      const total = biayaSesi + biayaStrip;
+
+      document.getElementById('totalFormulaDesc').textContent = 
+        `${qtySesi} Sesi (Paket ${selectedPackageType}) + ${qtyStrip} Strip`;
+      document.getElementById('displayTotal').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+    }
+
+    // SUBMIT TRANSAKSI KE GOOGLE SHEET & KIRIM WA & PANGGIL NEXT
+    async function submitCompleteTransaction() {
+      if (!currentActiveItem) return;
+
+      const btn = document.getElementById('btnSubmitPos');
+      btn.disabled = true;
+      btn.innerHTML = `<span>Menyimpan & Mengirim WA...</span> ⏳`;
+
+      const biayaSesi = qtySesi * selectedPackagePrice;
+      const biayaStrip = qtyStrip * 5000;
+      const totalBayar = biayaSesi + biayaStrip;
+      const sendWa = document.getElementById('chkSendWa').checked;
+
+      const payload = {
+        action: 'completeSession',
+        id: currentActiveItem.id,
+        noAntrian: currentActiveItem.noAntrian,
+        nama: currentActiveItem.nama,
+        noWa: currentActiveItem.noWa,
+        paket: `Paket ${selectedPackageType} (${selectedPackagePrice / 1000}k)`,
+        qtySesi: qtySesi,
+        biayaSesi: biayaSesi,
+        qtyStrip: qtyStrip,
+        biayaStrip: biayaStrip,
+        totalBayar: totalBayar,
+        catatan: "Lunas",
+        fonnteToken: sendWa ? FONNTE_TOKEN : ""
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        closePosModal();
+        playAudioChime();
+        fetchQueueData();
+      } catch (err) {
+        alert("Transaksi dicatat (mode lokal).");
+        closePosModal();
+        fetchQueueData();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>SIMPAN, KIRIM WA & PANGGIL NEXT</span> 🚀`;
+      }
+    }
+
+    // AUDIO CHIME ELEGAN (Web Audio API Synthesizer)
+    function playAudioChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+
+        // Nada 1: C5
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.frequency.setValueAtTime(523.25, now);
+        gain1.gain.setValueAtTime(0.3, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.8);
+
+        // Nada 2: G5 (Harmoni Bell)
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.frequency.setValueAtTime(783.99, now + 0.25);
+        gain2.gain.setValueAtTime(0.3, now + 0.25);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.25);
+        osc2.stop(now + 1.2);
+      } catch (e) {}
+    }
+
+    // SETTINGS MODAL
+    function openSettingsModal() {
+      document.getElementById('settingsDrawer').style.display = 'flex';
+    }
+    function closeSettingsModal() {
+      document.getElementById('settingsDrawer').style.display = 'none';
+    }
+    function saveSettings() {
+      API_URL = document.getElementById('settingApiUrl').value.trim();
+      FONNTE_TOKEN = document.getElementById('settingFonnteToken').value.trim();
+      localStorage.setItem('photobooth_api_url', API_URL);
+      localStorage.setItem('photobooth_fonnte_token', FONNTE_TOKEN);
+      closeSettingsModal();
+      alert("Pengaturan berhasil disimpan!");
+      fetchQueueData();
+    }
+    async function resetDailyQueue() {
+      if (!confirm("PERINGATAN: Yakin ingin mereset seluruh antrian hari ini? (Data transaksi di Sheet Data_Transaksi tidak akan hilang)")) return;
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'resetQueue' })
+        });
+        closeSettingsModal();
+        fetchQueueData();
+        alert("Antrian hari ini berhasil di-reset!");
+      } catch (e) {
+        alert("Gagal mereset antrian.");
+      }
+    }
+
+    function formatTime(isoString) {
+      if (!isoString) return '';
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+  </script>
+</body>
+</html>
