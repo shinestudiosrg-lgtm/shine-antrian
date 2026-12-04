@@ -557,6 +557,9 @@
 
     // Saat Halaman Pertama Kali Dibuka
     window.addEventListener('DOMContentLoaded', () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
       renderPoses('couple');
       checkSavedTicket();
     });
@@ -582,6 +585,12 @@
       const btn = document.getElementById('btnSubmit');
 
       if (!nama || !noWa) return;
+
+      // Minta izin notifikasi HP & buka kunci audio saat user klik daftar (user gesture)
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      unlockAudio();
 
       btn.disabled = true;
       btn.innerHTML = `<span>Mendaftarkan...</span> ⏳`;
@@ -663,11 +672,14 @@
 
         if (data.status === 'success' && data.item) {
           const item = data.item;
+          const prevStatus = currentTicket.status;
           updateStatusUI(item.status, data.aheadCount || 0);
 
-          // Getar HP jika dipanggil
-          if (item.status === 'DIPANGGIL' && currentTicket.status !== 'DIPANGGIL') {
-            if ("vibrate" in navigator) navigator.vibrate([300, 150, 300]);
+          // Getar, Suara & Notifikasi Sistem HP jika dipanggil (DIPANGGIL atau langsung SEDANG_FOTO)
+          const isNowCalled = (item.status === 'DIPANGGIL' || item.status === 'SEDANG_FOTO');
+          const wasWaiting = (prevStatus !== 'DIPANGGIL' && prevStatus !== 'SEDANG_FOTO');
+          if (isNowCalled && wasWaiting) {
+            triggerCallNotification(currentTicket);
           }
           currentTicket.status = item.status;
           localStorage.setItem('photobooth_my_ticket', JSON.stringify(currentTicket));
@@ -782,6 +794,67 @@
         if (pollInterval) clearInterval(pollInterval);
         location.reload();
       }
+    }
+
+    // Notifikasi Sistem HP, Suara & Getar Saat Dipanggil Operator
+    function triggerCallNotification(ticket) {
+      if ("vibrate" in navigator) {
+        navigator.vibrate([400, 150, 400, 150, 400]);
+      }
+      playCustomerChime();
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const title = `🎉 Giliran Kamu Tiba! (${ticket.noAntrian || ''})`;
+        const options = {
+          body: `Halo Kak ${ticket.nama || ''}, silakan langsung menuju ke bilik Shine Photobooth sekarang!`,
+          icon: '/icon-192.png',
+          badge: '/icon-192.png',
+          vibrate: [400, 150, 400],
+          requireInteraction: true
+        };
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification(title, options);
+          }).catch(() => {
+            new Notification(title, options);
+          });
+        } else {
+          new Notification(title, options);
+        }
+      }
+    }
+
+    let sharedAudioCtx = null;
+    function unlockAudio() {
+      try {
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function playCustomerChime() {
+      try {
+        const ctx = sharedAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.setValueAtTime(freq, now + i * 0.15);
+          gain.gain.setValueAtTime(0.25, now + i * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.15 + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.15);
+          osc.stop(now + i * 0.15 + 0.6);
+        });
+      } catch (e) {}
     }
   </script>
 </body>

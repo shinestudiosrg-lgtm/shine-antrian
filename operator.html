@@ -943,13 +943,13 @@
       }
     }
 
-    // Aksi: Panggil Langsung Antrian
+    // Aksi: Panggil Langsung Antrian (Ubah status ke DIPANGGIL agar HP customer bunyi notif segera ke booth)
     async function callSpecificQueue(id) {
       try {
         await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'startSession', id: id })
+          body: JSON.stringify({ action: 'resumePending', id: id })
         });
         playAudioChime();
         fetchQueueData();
