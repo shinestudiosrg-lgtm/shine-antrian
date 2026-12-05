@@ -784,12 +784,13 @@
       }
     }
 
-    // Notifikasi Sistem HP, Suara & Getar Saat Dipanggil Operator
+    // Notifikasi Sistem HP, Suara Ding-Dong + Suara AI & Getar Saat Dipanggil Operator
     function triggerCallNotification(ticket) {
       if ("vibrate" in navigator) {
         navigator.vibrate([400, 150, 400, 150, 400]);
       }
       playCustomerChime();
+      speakCallAnnouncement(ticket);
 
       if ('Notification' in window && Notification.permission === 'granted') {
         const title = `🎉 Giliran Kamu Tiba! (${ticket.noAntrian || ''})`;
@@ -822,6 +823,23 @@
         if (sharedAudioCtx.state === 'suspended') {
           sharedAudioCtx.resume();
         }
+      } catch (e) {}
+    }
+
+    function speakCallAnnouncement(ticket) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const nama = ticket.nama || 'Pelanggan';
+        const no = (ticket.noAntrian || '').replace('#', 'nomor ');
+        const text = `Halo Kak ${nama}, antrian ${no}, giliran foto Anda sudah tiba. Silakan menuju ke bilik Shine Photobooth sekarang!`;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'id-ID';
+        utter.rate = 0.95;
+        utter.pitch = 1.05;
+        setTimeout(() => {
+          window.speechSynthesis.speak(utter);
+        }, 450);
       } catch (e) {}
     }
 
