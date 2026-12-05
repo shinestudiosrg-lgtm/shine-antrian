@@ -513,6 +513,7 @@
 
     let currentTicket = null;
     let pollInterval = null;
+    let repeatCallInterval = null;
     let mirrorStream = null;
 
     // Database Ide Pose
@@ -669,6 +670,7 @@
           if (isNowCalled && wasWaiting) {
             triggerCallNotification(currentTicket);
           }
+
           currentTicket.status = item.status;
           localStorage.setItem('photobooth_my_ticket', JSON.stringify(currentTicket));
         }
@@ -785,14 +787,14 @@
     }
 
     // Notifikasi Sistem HP, Suara Ding-Dong + Suara AI & Getar Saat Dipanggil Operator
-    function triggerCallNotification(ticket) {
+    function triggerCallNotification(ticket, isRepeat = false) {
       if ("vibrate" in navigator) {
         navigator.vibrate([400, 150, 400, 150, 400]);
       }
       playCustomerChime();
       speakCallAnnouncement(ticket);
 
-      if ('Notification' in window && Notification.permission === 'granted') {
+      if (!isRepeat && 'Notification' in window && Notification.permission === 'granted') {
         const title = `🎉 Giliran Kamu Tiba! (${ticket.noAntrian || ''})`;
         const options = {
           body: `Halo Kak ${ticket.nama || ''}, silakan langsung menuju ke bilik Shine Photobooth sekarang!`,
@@ -822,6 +824,11 @@
         }
         if (sharedAudioCtx.state === 'suspended') {
           sharedAudioCtx.resume();
+        }
+        if ('speechSynthesis' in window) {
+          const silent = new SpeechSynthesisUtterance('');
+          silent.volume = 0;
+          window.speechSynthesis.speak(silent);
         }
       } catch (e) {}
     }
