@@ -549,6 +549,10 @@
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       }
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      document.addEventListener('click', () => { unlockAudio(); }, { once: true });
       renderPoses('couple');
       checkSavedTicket();
     });
