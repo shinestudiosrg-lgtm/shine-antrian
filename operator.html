@@ -908,15 +908,40 @@
       }
     }
 
+    // Helper: Kirim Web Push Langsung ke HP Customer (tembus meski browser ditutup)
+    async function sendWebPushToCustomer(targetItem) {
+      if (!targetItem || !targetItem.pushSub) return;
+      try {
+        const sub = typeof targetItem.pushSub === 'string' ? JSON.parse(targetItem.pushSub) : targetItem.pushSub;
+        await fetch('/api/push', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subscription: sub,
+            title: `🎉 Giliran Kamu Tiba! (${targetItem.noAntrian || ''})`,
+            message: `Halo Kak ${targetItem.nama || ''}, silakan langsung menuju ke bilik Shine Photobooth sekarang!`,
+            url: '/customer.html'
+          })
+        });
+      } catch (e) {}
+    }
+
+    function findQueueItemById(id) {
+      if (currentActiveItem && currentActiveItem.id === id) return currentActiveItem;
+      return waitingList.find(x => x.id === id) || pendingList.find(x => x.id === id) || null;
+    }
+
     // Aksi: Pending Sesi (Konsumen Belum Datang / Ke Toilet)
     async function pendingActiveSession(id) {
       if (!confirm("Tunda (Pending) antrian ini dan panggil antrian berikutnya yang menunggu?")) return;
+      const nextPerson = waitingList.length > 0 ? waitingList[0] : null;
       try {
         await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'pendingSession', id: id })
         });
+        if (nextPerson) sendWebPushToCustomer(nextPerson);
         fetchQueueData();
       } catch (e) {
         fetchQueueData();
@@ -925,12 +950,14 @@
 
     // Aksi: Panggil Kembali Antrian Pending
     async function resumePendingSession(id) {
+      const target = findQueueItemById(id);
       try {
         await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'resumePending', id: id })
         });
+        sendWebPushToCustomer(target);
         playAudioChime();
         fetchQueueData();
       } catch (e) {
@@ -941,12 +968,15 @@
     // Aksi: Hapus Antrian / Orang Iseng (Hapus Permanen dari Google Sheet)
     async function deleteOrSkipQueue(id, nama) {
       if (!confirm(`Hapus antrian "${nama}" dari sistem dan Google Sheet?`)) return;
+      const wasActive = (currentActiveItem && currentActiveItem.id === id);
+      const nextPerson = wasActive && waitingList.length > 0 ? waitingList[0] : null;
       try {
         await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'deleteQueue', id: id })
         });
+        if (nextPerson) sendWebPushToCustomer(nextPerson);
         fetchQueueData();
       } catch (e) {
         fetchQueueData();
@@ -955,12 +985,14 @@
 
     // Aksi: Panggil Langsung Antrian (Ubah status ke DIPANGGIL agar HP customer bunyi notif segera ke booth)
     async function callSpecificQueue(id) {
+      const target = findQueueItemById(id);
       try {
         await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'resumePending', id: id })
         });
+        sendWebPushToCustomer(target);
         playAudioChime();
         fetchQueueData();
       } catch (e) {
@@ -1046,12 +1078,14 @@
       };
 
       try {
+        const nextPerson = waitingList.length > 0 ? waitingList[0] : null;
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
         const result = await res.json();
+        if (nextPerson) sendWebPushToCustomer(nextPerson);
         closePosModal();
         playAudioChime();
         fetchQueueData();

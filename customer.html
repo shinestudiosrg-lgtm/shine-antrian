@@ -510,6 +510,7 @@
   <script>
     // URL Google Apps Script Web App
     const API_URL = "https://script.google.com/macros/s/AKfycbydTz9xBpmuj-ApJrQ-8TVSgT6mynpZiSVPv2_eGx34evf2x_SzhYDFrzUJAXZIkILJ/exec";
+    const VAPID_PUBLIC_KEY = "BGPmgFuMFeW2tvJPdBAKlLcZPjjYRuBR4VGh1oB174HbVW32xi1FZ6zNYpdW4uD4suLjrvn9aWfGHwBFw0FtxTs";
 
     let currentTicket = null;
     let pollInterval = null;
@@ -564,9 +565,49 @@
           currentTicket = JSON.parse(saved);
           showTicketView(currentTicket);
           startPolling(currentTicket.id);
+          // Pastikan push subscription selalu ter-update di server
+          if ('Notification' in window && Notification.permission === 'granted') {
+            subscribeWebPush().then(subStr => {
+              if (subStr && currentTicket && currentTicket.id) {
+                fetch(API_URL, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action: 'savePushSub', id: currentTicket.id, pushSub: subStr })
+                }).catch(() => {});
+              }
+            });
+          }
         } catch (e) {
           localStorage.removeItem('photobooth_my_ticket');
         }
+      }
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function subscribeWebPush() {
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return "";
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        }
+        return JSON.stringify(sub);
+      } catch (e) {
+        return "";
       }
     }
 
@@ -580,8 +621,14 @@
       if (!nama || !noWa) return;
 
       // Minta izin notifikasi HP & buka kunci audio saat user klik daftar (user gesture)
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission().catch(() => {});
+      let pushSubStr = "";
+      if ('Notification' in window) {
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm === 'granted') {
+            pushSubStr = await subscribeWebPush();
+          }
+        } catch (err) {}
       }
       unlockAudio();
 
@@ -595,7 +642,8 @@
           body: JSON.stringify({
             action: 'register',
             nama: nama,
-            noWa: noWa
+            noWa: noWa,
+            pushSub: pushSubStr
           })
         });
 
