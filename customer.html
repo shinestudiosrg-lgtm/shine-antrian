@@ -664,14 +664,16 @@
           const prevStatus = currentTicket.status;
           updateStatusUI(item.status, data.aheadCount || 0);
 
-          // Getar, Suara & Notifikasi Sistem HP jika dipanggil (DIPANGGIL atau langsung SEDANG_FOTO)
+          // Getar, Suara & Notifikasi Sistem HP jika dipanggil (atau dipanggil ulang oleh operator)
           const isNowCalled = (item.status === 'DIPANGGIL' || item.status === 'SEDANG_FOTO');
           const wasWaiting = (prevStatus !== 'DIPANGGIL' && prevStatus !== 'SEDANG_FOTO');
-          if (isNowCalled && wasWaiting) {
+          const isReCalled = (item.status === 'DIPANGGIL' && item.waktuDaftar && currentTicket.lastCallTime && item.waktuDaftar !== currentTicket.lastCallTime);
+          if ((isNowCalled && wasWaiting) || isReCalled) {
             triggerCallNotification(currentTicket);
           }
 
           currentTicket.status = item.status;
+          if (item.waktuDaftar) currentTicket.lastCallTime = item.waktuDaftar;
           localStorage.setItem('photobooth_my_ticket', JSON.stringify(currentTicket));
         }
       } catch (err) {
@@ -842,11 +844,12 @@
         const text = `Halo Kak ${nama}, antrian ${no}, giliran foto Anda sudah tiba. Silakan menuju ke bilik Shine Photobooth sekarang!`;
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'id-ID';
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
+        if (idVoice) utter.voice = idVoice;
         utter.rate = 0.95;
         utter.pitch = 1.05;
-        setTimeout(() => {
-          window.speechSynthesis.speak(utter);
-        }, 450);
+        window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
 

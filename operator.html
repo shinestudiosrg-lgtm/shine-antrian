@@ -797,6 +797,9 @@
 
           <div class="active-actions">
             ${!isShooting ? `
+              <button class="btn-action-primary" style="background: #00E676; color: #000000;" onclick="callSpecificQueue('${item.id}')">
+                📢 PANGGIL LAGI (BUNYI DI HP)
+              </button>
               <button class="btn-action-primary" onclick="startPhotoSession('${item.id}')">
                 ▶️ MULAI SESI FOTO
               </button>
