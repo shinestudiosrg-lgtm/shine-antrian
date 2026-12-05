@@ -843,6 +843,7 @@
       try {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
         const nama = ticket.nama || 'Pelanggan';
         const no = (ticket.noAntrian || '').replace('#', 'nomor ');
         const text = `Halo Kak ${nama}, antrian ${no}, giliran foto Anda sudah tiba. Silakan menuju ke bilik Shine Photobooth sekarang!`;
@@ -851,6 +852,7 @@
         const voices = window.speechSynthesis.getVoices();
         const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
         if (idVoice) utter.voice = idVoice;
+        utter.volume = 1.0;
         utter.rate = 0.95;
         utter.pitch = 1.05;
         window.speechSynthesis.speak(utter);
