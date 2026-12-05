@@ -191,27 +191,27 @@
       letter-spacing: 0.5px;
     }
     .badge-calling {
-      background: rgba(255, 179, 0, 0.2);
-      color: var(--warning);
-      border: 1px solid var(--warning);
+      background: #FFE600;
+      color: #000000;
+      border: 1.5px solid #000000;
     }
     .badge-shooting {
-      background: rgba(0, 230, 118, 0.2);
-      color: var(--success);
-      border: 1px solid var(--success);
+      background: #00E676;
+      color: #000000;
+      border: 1.5px solid #000000;
     }
     .active-number {
       font-family: 'Space Grotesk', sans-serif;
       font-size: 52px;
-      font-weight: 800;
-      color: #FFFFFF;
+      font-weight: 900;
+      color: #000000;
       line-height: 1.1;
       margin: 8px 0 2px;
     }
     .active-name {
       font-size: 20px;
       font-weight: 800;
-      color: #FFFFFF;
+      color: #000000;
     }
     .active-meta {
       font-size: 13px;
@@ -807,10 +807,10 @@
             </button>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <button class="btn-action-secondary" style="border-color: var(--warning); color: var(--warning);" onclick="pendingActiveSession('${item.id}')">
+              <button class="btn-action-secondary" style="background: #FFF9D2; border: 2px solid #000000; color: #000000;" onclick="pendingActiveSession('${item.id}')">
                 ⏳ Pending (Belum Datang)
               </button>
-              <button class="btn-action-secondary" style="border-color: var(--danger); color: var(--danger);" onclick="deleteOrSkipQueue('${item.id}', '${item.nama}')">
+              <button class="btn-action-secondary" style="background: #FFEBEE; border: 2px solid #D32F2F; color: #D32F2F;" onclick="deleteOrSkipQueue('${item.id}', '${item.nama}')">
                 🗑️ Hapus (Orang Iseng)
               </button>
             </div>
