@@ -800,13 +800,15 @@
       playCustomerChime();
       speakCallAnnouncement(ticket);
 
-      if (!isRepeat && 'Notification' in window && Notification.permission === 'granted') {
+      if ('Notification' in window && Notification.permission === 'granted') {
         const title = `🎉 Giliran Kamu Tiba! (${ticket.noAntrian || ''})`;
         const options = {
           body: `Halo Kak ${ticket.nama || ''}, silakan langsung menuju ke bilik Shine Photobooth sekarang!`,
           icon: '/icon-192.png',
           badge: '/icon-192.png',
           vibrate: [400, 150, 400],
+          tag: 'shine-call',
+          renotify: true,
           requireInteraction: true
         };
 
@@ -823,6 +825,8 @@
     }
 
     let sharedAudioCtx = null;
+    window.currentUtterance = null;
+
     function unlockAudio() {
       try {
         if (!sharedAudioCtx) {
@@ -832,8 +836,10 @@
           sharedAudioCtx.resume();
         }
         if ('speechSynthesis' in window) {
-          const silent = new SpeechSynthesisUtterance('');
+          const silent = new SpeechSynthesisUtterance(' ');
+          silent.lang = 'id-ID';
           silent.volume = 0;
+          window.currentUtterance = silent;
           window.speechSynthesis.speak(silent);
         }
       } catch (e) {}
@@ -842,19 +848,18 @@
     function speakCallAnnouncement(ticket) {
       try {
         if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
         const nama = ticket.nama || 'Pelanggan';
         const no = (ticket.noAntrian || '').replace('#', 'nomor ');
         const text = `Halo Kak ${nama}, antrian ${no}, giliran foto Anda sudah tiba. Silakan menuju ke bilik Shine Photobooth sekarang!`;
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'id-ID';
-        const voices = window.speechSynthesis.getVoices();
-        const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
-        if (idVoice) utter.voice = idVoice;
         utter.volume = 1.0;
         utter.rate = 0.95;
-        utter.pitch = 1.05;
+        utter.pitch = 1.0;
+        window.currentUtterance = utter;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
     }
