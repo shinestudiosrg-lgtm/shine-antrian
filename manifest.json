@@ -6,8 +6,8 @@
   "start_url": "/operator.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#1F0B20",
-  "theme_color": "#4A154B",
+  "background_color": "#032653",
+  "theme_color": "#032653",
   "orientation": "portrait",
   "icons": [
     {

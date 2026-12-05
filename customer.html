@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #9C27B0;
-      --primary-dark: #4A154B;
-      --accent: #FF4081;
-      --accent-neon: #00E5FF;
-      --bg: #FDF7FA;
-      --card-bg: #FFFFFF;
-      --text-main: #2D142C;
-      --text-sub: #7A6279;
-      --border: #F1D4EB;
+      --primary: #063b7a;
+      --primary-dark: #032653;
+      --accent: #ffd028;
+      --accent-neon: #145ef3;
+      --bg: #f4f7fb;
+      --card-bg: #ffffff;
+      --text-main: #101828;
+      --text-sub: #5d6878;
+      --border: #d9e1ec;
       --success: #00C853;
       --warning: #FF9100;
     }
@@ -31,7 +31,7 @@
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(180deg, #F9EEF7 0%, #F5F0FF 50%, #FAF5F9 100%);
+      background: linear-gradient(180deg, #e8f0ff 0%, #f4f7fb 50%, #ffffff 100%);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -57,8 +57,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(156, 39, 176, 0.1);
-      border: 1px solid rgba(156, 39, 176, 0.2);
+      background: #e8f0ff;
+      border: 1px solid #c7d9ff;
       color: var(--primary);
       padding: 6px 14px;
       border-radius: 30px;
@@ -72,9 +72,7 @@
       font-family: 'Space Grotesk', sans-serif;
       font-size: 26px;
       font-weight: 800;
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--primary-dark);
     }
     .brand-subtitle {
       font-size: 13px;
@@ -87,7 +85,7 @@
       background: var(--card-bg);
       border-radius: 24px;
       padding: 24px;
-      box-shadow: 0 12px 36px rgba(156, 39, 176, 0.08), 0 2px 6px rgba(0,0,0,0.03);
+      box-shadow: 0 18px 48px rgba(3, 38, 83, 0.10), 0 2px 6px rgba(0,0,0,0.03);
       border: 1px solid var(--border);
       position: relative;
       overflow: hidden;
@@ -126,12 +124,12 @@
       padding: 16px;
       border-radius: 16px;
       border: none;
-      background: linear-gradient(135deg, #7B1FA2 0%, #E91E63 100%);
-      color: #FFFFFF;
+      background: #ffd028;
+      color: #032653;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(233, 30, 99, 0.35);
+      box-shadow: 0 10px 24px rgba(255, 208, 40, 0.35);
       transition: transform 0.2s, box-shadow 0.2s;
       display: flex;
       align-items: center;
@@ -147,11 +145,11 @@
     .photostrip-ticket {
       background: #FFFFFF;
       border-radius: 20px;
-      border: 2px dashed #E0C0DF;
+      border: 2px dashed #b7ccf5;
       padding: 20px 18px;
       position: relative;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(74, 21, 75, 0.06);
+      box-shadow: 0 18px 48px rgba(3, 38, 83, 0.10);
     }
     .film-holes-top, .film-holes-bottom {
       display: flex;
@@ -162,12 +160,12 @@
     .film-hole {
       width: 10px;
       height: 10px;
-      background: #F0E6EF;
+      background: #e8f0ff;
       border-radius: 3px;
     }
     .ticket-badge {
       display: inline-block;
-      background: #F5E8F4;
+      background: #e8f0ff;
       color: var(--primary-dark);
       font-size: 11px;
       font-weight: 700;
@@ -370,9 +368,9 @@
       margin-top: 10px;
     }
     .btn-mirror {
-      background: #F3E5F5;
+      background: #e8f0ff;
       color: var(--primary-dark);
-      border: 1px solid #E1BEE7;
+      border: 1px solid #c7d9ff;
       padding: 10px 18px;
       border-radius: 12px;
       font-size: 13px;

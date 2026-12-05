@@ -9,7 +9,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/icon-192.png">
-  <meta name="theme-color" content="#4A154B">
+  <meta name="theme-color" content="#032653">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Shine Antrian">
@@ -20,20 +20,20 @@
   
   <style>
     :root {
-      --primary: #9C27B0;
-      --primary-dark: #370B38;
-      --primary-surface: #4A154B;
-      --accent-pink: #FF4081;
-      --accent-neon: #00E5FF;
-      --bg: #140716;
-      --surface: #220B25;
-      --surface-light: #2F1233;
-      --border: #4A1E50;
-      --text: #FFFFFF;
-      --text-muted: #BFA5C1;
-      --success: #00E676;
-      --warning: #FFB300;
-      --danger: #FF5252;
+      --primary: #063b7a;
+      --primary-dark: #032653;
+      --primary-surface: #145ef3;
+      --accent-pink: #ffd028;
+      --accent-neon: #145ef3;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-light: #e8f0ff;
+      --border: #d9e1ec;
+      --text: #101828;
+      --text-muted: #5d6878;
+      --success: #00C853;
+      --warning: #FF9100;
+      --danger: #EF4444;
     }
 
     * {
@@ -55,8 +55,9 @@
 
     /* TOP BAR */
     .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      background: #032653;
+      color: #ffffff;
+      border-bottom: 3px solid #ffd028;
       padding: 14px 18px;
       display: flex;
       align-items: center;
@@ -164,12 +165,13 @@
 
     /* SESI AKTIF (GLOWING CARD) */
     .active-session-card {
-      background: linear-gradient(145deg, #370F3B 0%, #200822 100%);
-      border: 2px solid var(--accent-pink);
+      background: linear-gradient(145deg, #063b7a 0%, #032653 100%);
+      color: #ffffff;
+      border: 2px solid #ffd028;
       border-radius: 22px;
       padding: 20px;
       margin-bottom: 22px;
-      box-shadow: 0 10px 30px rgba(255, 64, 129, 0.2);
+      box-shadow: 0 18px 48px rgba(3, 38, 83, 0.20);
       position: relative;
       overflow: hidden;
     }
