@@ -9,29 +9,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #063b7a;
-      --primary-dark: #032653;
-      --accent: #ffd028;
-      --accent-neon: #145ef3;
-      --bg: #f4f7fb;
-      --card-bg: #ffffff;
-      --text-main: #101828;
-      --text-sub: #5d6878;
-      --border: #d9e1ec;
-      --success: #00C853;
-      --warning: #FF9100;
+      --primary: #000000;
+      --primary-dark: #000000;
+      --accent: #FFE600;
+      --accent-neon: #FFE600;
+      --bg: #F4F4F0;
+      --card-bg: #FFFFFF;
+      --text-main: #000000;
+      --text-sub: #52525B;
+      --border: #000000;
+      --success: #00E676;
+      --warning: #FFE600;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      border-radius: 0px !important;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(180deg, #e8f0ff 0%, #f4f7fb 50%, #ffffff 100%);
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: #F4F4F0;
+      background-image: radial-gradient(circle, #000000 1px, transparent 1px);
+      background-size: 20px 20px;
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -53,40 +56,27 @@
       margin-bottom: 20px;
       padding-top: 10px;
     }
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #e8f0ff;
-      border: 1px solid #c7d9ff;
-      color: var(--primary);
-      padding: 6px 14px;
-      border-radius: 30px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
-    }
     .brand-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--primary-dark);
+      font-size: 28px;
+      font-weight: 900;
+      color: #000000;
+      text-transform: uppercase;
+      letter-spacing: -0.5px;
     }
     .brand-subtitle {
       font-size: 13px;
       color: var(--text-sub);
       margin-top: 4px;
+      font-weight: 600;
     }
 
     /* CARD STYLING */
     .card {
       background: var(--card-bg);
-      border-radius: 24px;
       padding: 24px;
-      box-shadow: 0 18px 48px rgba(3, 38, 83, 0.10), 0 2px 6px rgba(0,0,0,0.03);
-      border: 1px solid var(--border);
+      box-shadow: 6px 6px 0px #000000;
+      border: 3px solid #000000;
       position: relative;
       overflow: hidden;
     }
@@ -122,23 +112,23 @@
     .btn-submit {
       width: 100%;
       padding: 16px;
-      border-radius: 16px;
-      border: none;
-      background: #ffd028;
-      color: #032653;
+      border: 2.5px solid #000000;
+      background: #FFE600;
+      color: #000000;
       font-size: 16px;
-      font-weight: 800;
+      font-weight: 900;
+      text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(255, 208, 40, 0.35);
-      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 4px 4px 0px #000000;
+      transition: transform 0.1s, box-shadow 0.1s;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
     .btn-submit:active {
-      transform: scale(0.98);
-      box-shadow: 0 4px 12px rgba(233, 30, 99, 0.25);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #000000;
     }
 
     /* TIKET PHOTOSTRIP ESTETIK */
@@ -398,11 +388,11 @@
     <!-- BRAND HEADER -->
     <div class="brand-header">
       <div style="display: flex; justify-content: center; margin-bottom: 12px;">
-        <img src="shine_logo.png" alt="Shine Self Photo-Photobooth" style="height: 65px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.06));">
+        <div style="background: #FFFFFF; border: 2.5px solid #000000; padding: 8px 18px; box-shadow: 4px 4px 0px #000000;">
+          <img src="shine_logo.png" alt="Shine Self Photo-Photobooth" style="height: 52px; object-fit: contain;">
+        </div>
       </div>
-      <div class="brand-badge">✨ SISTEM ANTRIAN RESMI ✨</div>
       <h1 class="brand-title">SHINE ANTRIAN</h1>
-      <p class="brand-subtitle">Ambil antrianmu & abadikan momen serumu!</p>
     </div>
 
     <!-- VIEW 1: FORM PENDAFTARAN (SCAN QR -> ISI NAMA) -->
